@@ -10,6 +10,8 @@ import '../../controllers/dashboard_controller.dart';
 import '../../data/models/order.dart';
 import '../../widgets/shared/app_navigation.dart';
 import '../../widgets/shared/common_widgets.dart';
+import '../../widgets/shared/live_order_tracker_dialog.dart';
+import '../../widgets/shared/receipt_dialog.dart';
 
 /// Live Customer Dashboard & Account Management Screen.
 class DashboardScreen extends StatefulWidget {
@@ -433,7 +435,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
             ),
-            _sidebarItem(0, Icons.space_dashboard_rounded, 'Dashboard Overview'),
+            _sidebarItem(0, Icons.space_dashboard_rounded, 'Overview'),
             _sidebarItem(
               1,
               Icons.local_mall_rounded,
@@ -445,7 +447,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _sidebarItem(
               2,
               Icons.account_balance_wallet_rounded,
-              'Wallet & Invoices',
+              'Wallet & Receipts',
             ),
             _sidebarItem(
               3,
@@ -456,7 +458,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   : null,
               badgeColor: AppColors.error,
             ),
-            _sidebarItem(4, Icons.manage_accounts_rounded, 'Account Settings'),
+            _sidebarItem(4, Icons.manage_accounts_rounded, 'Settings'),
             const SizedBox(height: 12),
             const Divider(),
             const SizedBox(height: 12),
@@ -589,9 +591,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Widget _buildMobileTabs() {
     final tabs = [
-      (0, Icons.space_dashboard_rounded, 'Dashboard Overview'),
+      (0, Icons.space_dashboard_rounded, 'Overview'),
       (1, Icons.local_mall_rounded, 'Orders'),
-      (2, Icons.account_balance_wallet_rounded, 'Wallet & Invoices'),
+      (2, Icons.account_balance_wallet_rounded, 'Wallet & Receipts'),
       (3, Icons.notifications_active_rounded, 'Alerts'),
       (4, Icons.manage_accounts_rounded, 'Settings'),
     ];
@@ -746,7 +748,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
               _buildQuickActionCard(
-                'Other Services · Exam E-Pins',
+                'Exam E-Pins',
                 'WAEC • NECO • NABTEB • JAMB',
                 Icons.school_rounded,
                 AppColors.royalBlue,
@@ -852,7 +854,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Start a Social Media Boosting order or purchase from Other Services (Examination E-Pins) to see your activity here.',
+                  'Place a Social Media Boosting or Exam E-Pin order to track live progress and receipts here.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
@@ -972,7 +974,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     size: 18,
                     color: AppColors.white,
                   ),
-                  label: const Text('Invoices'),
+                  label: const Text('Receipts'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.white,
                     side: BorderSide(
@@ -1148,7 +1150,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Order History & E-PIN Vault',
+                  'Orders & Live Tracking',
                   style: GoogleFonts.montserrat(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -1157,7 +1159,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Track your orders and copy purchased examination scratch card PINs.',
+                  'Track live follower delivery, batch progress, receipts, and Exam E-Pins.',
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -1288,39 +1290,51 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         color: AppColors.textSecondary,
                       ),
                     ),
-                    if (!isExam &&
-                        (order.deliveredCount != null ||
-                            order.startCount != null)) ...[
+                    if (!isExam) ...[
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: (order.effectivePercentage / 100.0)
+                              .clamp(0.0, 1.0),
+                          minHeight: 6,
+                          backgroundColor: AppColors.border,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            order.fulfilmentStatus ==
+                                    OrderFulfilmentStatus.completed
+                                ? AppColors.emeraldGreen
+                                : AppColors.royalBlue,
+                          ),
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       Wrap(
                         spacing: 12,
                         runSpacing: 4,
                         children: [
-                          if (order.startCount != null)
-                            Text(
-                              'Start: ${order.startCount}',
-                              style: GoogleFonts.montserrat(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.textMuted,
-                              ),
+                          Text(
+                            'Delivered: ${order.effectiveDeliveredCount}/${order.quantity} (${order.effectivePercentage}%)',
+                            style: GoogleFonts.montserrat(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.emeraldGreen,
                             ),
-                          if (order.deliveredCount != null)
+                          ),
+                          Text(
+                            'Remaining: ${order.effectiveRemains}',
+                            style: GoogleFonts.montserrat(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.royalBlue,
+                            ),
+                          ),
+                          if (order.isBatchDelivery)
                             Text(
-                              'Delivered: ${order.deliveredCount}/${order.quantity}',
+                              'Batch ${order.completedBatches}/${order.totalBatches} (in ${order.batchSize}s)',
                               style: GoogleFonts.montserrat(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.emeraldGreen,
-                              ),
-                            ),
-                          if (order.remains != null)
-                            Text(
-                              'Remains: ${order.remains}',
-                              style: GoogleFonts.montserrat(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.royalBlue,
+                                color: AppColors.primaryNavy,
                               ),
                             ),
                         ],
@@ -1404,21 +1418,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       ),
                     if (!isExam)
                       TextButton.icon(
-                        onPressed: () async {
-                          final refreshed = await controller
-                              .refreshSocialOrderReceipt(order);
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Order status refreshed (${refreshed.statusNote ?? refreshed.fulfilmentStatus.name}).',
-                              ),
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.refresh_rounded, size: 15),
-                        label: const Text('Refresh'),
+                        onPressed: () => showLiveOrderTrackerDialog(
+                          context,
+                          orderId: order.id,
+                        ),
+                        icon: const Icon(
+                          Icons.track_changes_rounded,
+                          size: 15,
+                          color: AppColors.emeraldGreen,
+                        ),
+                        label: const Text(
+                          'Track Live',
+                          style: TextStyle(color: AppColors.emeraldGreen),
+                        ),
                       ),
                     TextButton.icon(
                       onPressed: () => _showOrderReceiptDialog(order),
@@ -1437,291 +1449,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   void _showOrderReceiptDialog(Order order) {
     final isExam = order.category.contains('Exam');
-    showDialog(
-      context: context,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(26),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: (isExam
-                                ? AppColors.royalBlue
-                                : AppColors.emeraldGreen)
-                            .withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        isExam
-                            ? Icons.verified_rounded
-                            : Icons.trending_up_rounded,
-                        color: isExam
-                            ? AppColors.royalBlue
-                            : AppColors.emeraldGreen,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            isExam
-                                ? 'Exam Result Checker Receipt'
-                                : 'Social Media Boosting Receipt',
-                            style: GoogleFonts.montserrat(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primaryNavy,
-                            ),
-                          ),
-                          Text(
-                            order.id,
-                            style: GoogleFonts.montserrat(
-                              fontSize: 12,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.cardBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildReceiptDetailRow('Service', order.productName),
-                      if (order.platform != null && order.platform!.isNotEmpty)
-                        _buildReceiptDetailRow('Platform', order.platform!),
-                      _buildReceiptDetailRow(
-                        'Quantity',
-                        '${order.quantity}',
-                      ),
-                      if (order.unitPrice != null && order.unitPrice! > 0)
-                        _buildReceiptDetailRow(
-                          'Unit Price',
-                          '₦${order.unitPrice!.toStringAsFixed(2)}',
-                        ),
-                      _buildReceiptDetailRow(
-                        'Total Paid',
-                        '₦${_currencyFormat.format(order.amount)}',
-                      ),
-                      _buildReceiptDetailRow(
-                        'Date',
-                        _dateFormat.format(order.date),
-                      ),
-                      if (order.bigisubReference != null &&
-                          order.bigisubReference!.isNotEmpty)
-                        _buildReceiptDetailRow(
-                          'Provider Reference',
-                          order.bigisubReference!,
-                        ),
-                      if (order.targetUrl != null &&
-                          order.targetUrl!.isNotEmpty)
-                        _buildReceiptDetailRow(
-                          'Target Link / Handle',
-                          order.targetUrl!,
-                        ),
-                      if (!isExam) ...[
-                        if (order.startCount != null)
-                          _buildReceiptDetailRow(
-                            'Start Count',
-                            '${order.startCount}',
-                          ),
-                        if (order.deliveredCount != null)
-                          _buildReceiptDetailRow(
-                            'Delivered Count',
-                            '${order.deliveredCount}',
-                          ),
-                        if (order.remains != null)
-                          _buildReceiptDetailRow(
-                            'Remaining',
-                            '${order.remains}',
-                          ),
-                        if (order.deliveryPercentage != null)
-                          _buildReceiptDetailRow(
-                            'Completion',
-                            '${order.deliveryPercentage}%',
-                          ),
-                        if (order.statusNote != null &&
-                            order.statusNote!.isNotEmpty)
-                          _buildReceiptDetailRow('Status Note', order.statusNote!),
-                      ],
-                    ],
-                  ),
-                ),
-                if (isExam &&
-                    order.pins != null &&
-                    order.pins!.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'Generated Result Checker PIN(s)',
-                    style: GoogleFonts.montserrat(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryNavy,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  ...order.pins!.map(
-                    (pin) => Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.royalBlue.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.royalBlue.withValues(alpha: 0.2),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: SelectableText(
-                              pin,
-                              style: GoogleFonts.montserrat(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primaryNavy,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: pin));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('PIN copied to clipboard!'),
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                            icon: const Icon(
-                              Icons.copy_rounded,
-                              size: 16,
-                              color: AppColors.royalBlue,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                if (!isExam) ...[
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          final updated = await controller
-                              .refreshSocialOrderReceipt(order);
-                          if (!ctx.mounted) return;
-                          Navigator.of(ctx).pop();
-                          if (mounted) {
-                            _showOrderReceiptDialog(updated);
-                          }
-                        },
-                        icon: const Icon(Icons.refresh_rounded, size: 16),
-                        label: const Text('Refresh Status'),
-                      ),
-                      if (order.canRefill)
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            final msg = await controller
-                                .requestSocialOrderRefill(order);
-                            if (!ctx.mounted) return;
-                            ScaffoldMessenger.of(ctx).showSnackBar(
-                              SnackBar(content: Text(msg)),
-                            );
-                          },
-                          icon: const Icon(Icons.autorenew_rounded, size: 16),
-                          label: const Text('Request Refill'),
-                        ),
-                      if (order.canCancel)
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            final res = await controller
-                                .cancelSocialOrder(order);
-                            if (!ctx.mounted) return;
-                            Navigator.of(ctx).pop();
-                            if (!mounted) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(res.message)),
-                            );
-                          },
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.error,
-                          ),
-                          icon: const Icon(Icons.cancel_outlined, size: 16),
-                          label: const Text('Cancel Order'),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildReceiptDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 135,
-            child: Text(
-              label,
-              style: GoogleFonts.montserrat(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textMuted,
-              ),
-            ),
-          ),
-          Expanded(
-            child: SelectableText(
-              value,
-              style: GoogleFonts.montserrat(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primaryNavy,
-              ),
-            ),
-          ),
-        ],
-      ),
+    showResolvaOrderReceipt(
+      context,
+      order,
+      onTrackLive: isExam
+          ? null
+          : () => showLiveOrderTrackerDialog(context, orderId: order.id),
     );
   }
 
@@ -1764,7 +1497,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Wallet & Payment Invoices',
+                  'Wallet & Receipts',
                   style: GoogleFonts.montserrat(
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
@@ -1773,7 +1506,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Complete history of wallet top-ups and service payments.',
+                  'View wallet top-ups, refunds, and service payments. Share any receipt as PNG or PDF.',
                   style: GoogleFonts.montserrat(
                     fontSize: 13,
                     color: AppColors.textSecondary,
@@ -1866,80 +1599,98 @@ class _DashboardScreenState extends State<DashboardScreen> {
               separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 final tx = controller.transactions[index];
-                final isTopUp = tx.description.toLowerCase().contains('top-up');
+                final lowerDesc = tx.description.toLowerCase();
+                final isTopUp = lowerDesc.contains('top-up') ||
+                    lowerDesc.contains('credit') ||
+                    lowerDesc.contains('refund') ||
+                    lowerDesc.contains('funded');
                 final statusColor = switch (tx.status) {
                   TransactionStatus.successful => AppColors.emeraldGreen,
                   TransactionStatus.pending => AppColors.warning,
                   TransactionStatus.failed => AppColors.error,
                 };
-                return Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
+                return InkWell(
+                  onTap: () => showResolvaTransactionReceipt(context, tx),
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: statusColor.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            isTopUp
+                                ? Icons.add_card_rounded
+                                : Icons.receipt_long_rounded,
+                            color: statusColor,
+                            size: 20,
+                          ),
                         ),
-                        child: Icon(
-                          isTopUp
-                              ? Icons.add_card_rounded
-                              : Icons.receipt_long_rounded,
-                          color: statusColor,
-                          size: 20,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tx.description,
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primaryNavy,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${tx.reference} • ${tx.paymentMethod} • ${_dateFormat.format(tx.date)}',
+                                style: GoogleFonts.montserrat(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text(
-                              tx.description,
+                              '${isTopUp ? "+" : "-"}₦${_currencyFormat.format(tx.amount)}',
                               style: GoogleFonts.montserrat(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primaryNavy,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: isTopUp
+                                    ? AppColors.emeraldGreen
+                                    : AppColors.primaryNavy,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              '${tx.reference} • ${tx.paymentMethod} • ${_dateFormat.format(tx.date)}',
-                              style: GoogleFonts.montserrat(
-                                fontSize: 12,
-                                color: AppColors.textSecondary,
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  tx.status.name.toUpperCase(),
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: statusColor,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(
+                                  Icons.share_rounded,
+                                  size: 14,
+                                  color: AppColors.royalBlue,
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text(
-                            '${isTopUp ? "+" : "-"}₦${_currencyFormat.format(tx.amount)}',
-                            style: GoogleFonts.montserrat(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
-                              color: isTopUp
-                                  ? AppColors.emeraldGreen
-                                  : AppColors.primaryNavy,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            tx.status.name.toUpperCase(),
-                            style: GoogleFonts.montserrat(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: statusColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },
@@ -2839,7 +2590,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
                 const SizedBox(height: 12),
                 _buildQuickActionCard(
-                  'Other Services — Examination E-Pins',
+                  'Exam E-Pins',
                   'WAEC, NECO, NABTEB & JAMB Scratch Cards',
                   Icons.school_rounded,
                   AppColors.royalBlue,

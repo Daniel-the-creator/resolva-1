@@ -18,7 +18,7 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="RESOLVA — Social Media Boosting & Digital Services Platform for Instagram, TikTok, YouTube, X, Facebook, WhatsApp, Pinterest, and Other Services (Examination E-Pins).">
+  <meta name="description" content="RESOLVA — Social Media Boosting & Exam E-Pins Platform for Instagram, TikTok, YouTube, X, Facebook, WhatsApp, and WAEC/NECO/NABTEB E-Pins.">
   <meta name="theme-color" content="#0C4CB0">
 
   <!-- iOS meta tags & icons -->
@@ -94,6 +94,64 @@
           if (onError) onError('Failed to load Paystack checkout script.');
         };
         document.head.appendChild(s);
+      }
+    };
+
+    // Receipt Download & Native Share (PNG / PDF) helper for Flutter Web
+    window.resolvaDownloadBytes = function(base64Data, fileName, mimeType) {
+      try {
+        var binary = atob(base64Data);
+        var len = binary.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        var blob = new Blob([bytes], { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function() {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 1200);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    window.resolvaShareBytes = function(base64Data, fileName, mimeType, title, text, onDone) {
+      try {
+        var binary = atob(base64Data);
+        var len = binary.length;
+        var bytes = new Uint8Array(len);
+        for (var i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        var blob = new Blob([bytes], { type: mimeType });
+        var file = new File([blob], fileName, { type: mimeType });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ title: title, text: text, files: [file] })
+            .then(function() { if (onDone) onDone('shared'); })
+            .catch(function(err) {
+              if (err && err.name === 'AbortError') {
+                if (onDone) onDone('cancelled');
+              } else {
+                window.resolvaDownloadBytes(base64Data, fileName, mimeType);
+                if (onDone) onDone('downloaded');
+              }
+            });
+        } else {
+          window.resolvaDownloadBytes(base64Data, fileName, mimeType);
+          if (onDone) onDone('downloaded');
+        }
+      } catch (e) {
+        window.resolvaDownloadBytes(base64Data, fileName, mimeType);
+        if (onDone) onDone('downloaded');
       }
     };
   </script>

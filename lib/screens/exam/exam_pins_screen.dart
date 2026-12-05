@@ -9,9 +9,9 @@ import '../../controllers/exam_controller.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/exam_product.dart';
-import '../../data/models/order.dart';
 import '../../widgets/shared/app_navigation.dart';
 import '../../widgets/shared/common_widgets.dart';
+import '../../widgets/shared/receipt_dialog.dart';
 
 String? _examLogoAsset(String provider) {
   switch (provider.toUpperCase()) {
@@ -109,9 +109,9 @@ class _ProductListView extends StatelessWidget {
                   child: Column(
                     children: [
                       const SectionHeading(
-                        title: 'Other Services — Examination E-Pins',
+                        title: 'Exam E-Pins',
                         subtitle:
-                            'Official WAEC, NECO & NABTEB Result Checker PINs delivered instantly to your Order & E-PIN Vault.',
+                            'Official WAEC, NECO & NABTEB Result Checker PINs delivered instantly to your account.',
                       ),
                       const SizedBox(height: 20),
 
@@ -178,7 +178,7 @@ class _ProductListView extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 5),
                                       Text(
-                                        'Fund Wallet (Paystack)',
+                                        'Fund Wallet',
                                         style: GoogleFonts.montserrat(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w700,
@@ -1047,224 +1047,10 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
         return;
       }
 
-      _showExamReceiptDialog(context, res.order!, product);
+      await showResolvaOrderReceipt(context, res.order!);
     } finally {
       controller.isSubmittingOrder.value = false;
     }
-  }
-
-  void _showExamReceiptDialog(
-    BuildContext context,
-    Order order,
-    ExamProduct product,
-  ) {
-    showDialog(
-      context: context,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Padding(
-            padding: const EdgeInsets.all(28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: AppColors.success.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.verified_rounded,
-                    size: 34,
-                    color: AppColors.success,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  '${product.provider} E-PIN Delivered!',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primaryNavy,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Your ${product.name} PIN(s) have been issued and saved to your Order & E-PIN Vault.',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    children: [
-                      _receiptRow('Transaction ID', order.id),
-                      if (order.bigisubReference != null &&
-                          order.bigisubReference!.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        _receiptRow('Reference', order.bigisubReference!),
-                      ],
-                      const SizedBox(height: 6),
-                      _receiptRow('Exam Type', product.provider),
-                      const SizedBox(height: 6),
-                      _receiptRow('Product', product.name),
-                      const SizedBox(height: 6),
-                      _receiptRow('Quantity', '${order.quantity}'),
-                      const SizedBox(height: 6),
-                      _receiptRow(
-                        'Total Paid',
-                        '₦${_fmt.format(order.amount)}',
-                      ),
-                      if (order.pins != null && order.pins!.isNotEmpty) ...[
-                        const Divider(height: 20),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'RESULT CHECKER PIN(S):',
-                            style: GoogleFonts.montserrat(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        ...order.pins!.map(
-                          (pin) => Container(
-                            width: double.infinity,
-                            margin: const EdgeInsets.only(bottom: 6),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppColors.royalBlue
-                                    .withValues(alpha: 0.3),
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    pin,
-                                    style: GoogleFonts.montserrat(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.royalBlue,
-                                    ),
-                                  ),
-                                ),
-                                IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  icon: const Icon(
-                                    Icons.copy_rounded,
-                                    size: 16,
-                                    color: AppColors.royalBlue,
-                                  ),
-                                  onPressed: () {
-                                    Clipboard.setData(ClipboardData(text: pin));
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('PIN copied to clipboard!'),
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          controller.clearSelection();
-                        },
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                        child: const Text('Done'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          controller.clearSelection();
-                          onNavigate('/dashboard/orders');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.royalBlue,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                        child: const Text('Open E-PIN Vault'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _receiptRow(String label, String value) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.montserrat(
-            fontSize: 12,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: GoogleFonts.montserrat(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }
 

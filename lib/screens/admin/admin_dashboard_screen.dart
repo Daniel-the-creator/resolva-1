@@ -230,7 +230,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Manage users, monitor login/logout sessions, inspect last purchases & platform analytics.',
+                                'Manage users, pricing, admin team, sessions, and orders.',
                                 style: GoogleFonts.montserrat(
                                   fontSize: 12,
                                   color: AppColors.textSecondaryDark,
@@ -402,7 +402,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Manage users, invite admins, set service pricing rules & inspect sessions in real time.',
+                                  'Manage users, pricing, admin team, sessions, and orders.',
                                   style: GoogleFonts.montserrat(
                                     fontSize: 13,
                                     color: AppColors.textSecondaryDark,
@@ -484,12 +484,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _buildMobileNavTabs() {
     final tabs = [
-      {'icon': Icons.analytics_rounded, 'label': 'Analytics'},
-      {'icon': Icons.people_alt_rounded, 'label': 'Users Directory'},
-      {'icon': Icons.tune_rounded, 'label': 'Pricing & Margins'},
-      {'icon': Icons.shield_rounded, 'label': 'Admin Team'},
-      {'icon': Icons.history_rounded, 'label': 'Sessions & Activities'},
-      {'icon': Icons.shopping_bag_rounded, 'label': 'Last Purchases'},
+      {'icon': Icons.analytics_rounded, 'label': 'Overview'},
+      {'icon': Icons.people_alt_rounded, 'label': 'Users'},
+      {'icon': Icons.tune_rounded, 'label': 'Pricing'},
+      {'icon': Icons.shield_rounded, 'label': 'Admins'},
+      {'icon': Icons.history_rounded, 'label': 'Activity'},
+      {'icon': Icons.shopping_bag_rounded, 'label': 'Orders'},
     ];
 
     return SingleChildScrollView(
@@ -530,32 +530,32 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final navItems = [
       {
         'icon': Icons.analytics_rounded,
-        'label': 'Analytics & Overview',
+        'label': 'Overview & Analytics',
         'idx': 0,
       },
       {
         'icon': Icons.people_alt_rounded,
-        'label': 'Users Directory',
+        'label': 'Users',
         'idx': 1,
       },
       {
         'icon': Icons.tune_rounded,
-        'label': 'Service Pricing & Margins',
+        'label': 'Service Pricing',
         'idx': 2,
       },
       {
         'icon': Icons.shield_rounded,
-        'label': 'Administrator Team',
+        'label': 'Admin Team',
         'idx': 3,
       },
       {
         'icon': Icons.history_edu_rounded,
-        'label': 'Login/Logout & Activity',
+        'label': 'Activity & Sessions',
         'idx': 4,
       },
       {
         'icon': Icons.shopping_bag_rounded,
-        'label': 'Last Purchases Report',
+        'label': 'Orders & Purchases',
         'idx': 5,
       },
     ];
@@ -788,8 +788,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
               ),
               TextButton(
-                onPressed: () => setState(() => _selectedTab = 2),
-                child: const Text('View Full Activity Log →'),
+                onPressed: () => setState(() => _selectedTab = 4),
+                child: const Text('View Activity Log →'),
               ),
             ],
           ),
@@ -3266,7 +3266,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Provider Base: ₦${_currencyFormat.format(basePrice)} • Customer Sees: ₦${_currencyFormat.format(effectivePrice)}',
+                          'Base Cost: ₦${_currencyFormat.format(basePrice)} • Customer Price: ₦${_currencyFormat.format(effectivePrice)}',
                           style: GoogleFonts.montserrat(
                             fontSize: 11.5,
                             color: AppColors.textSecondary,
@@ -3446,7 +3446,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'ID: ${service.id} • ${service.platformId.toUpperCase()} • ${service.countryLabel} • Base: ₦${baseAmount.toStringAsFixed(2)} ${service.displayUnit} • User Sees: ₦${effectiveRate.toStringAsFixed(2)} ${service.displayUnit}',
+                          'ID #${service.bigisubServiceId} • ${service.platformId.toUpperCase()} • ${service.countryLabel} • Base: ₦${baseAmount.toStringAsFixed(2)} ${service.displayUnit} • Customer: ₦${effectiveRate.toStringAsFixed(2)} ${service.displayUnit}',
                           style: GoogleFonts.montserrat(
                             fontSize: 11,
                             color: AppColors.textSecondary,
@@ -3892,7 +3892,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Supabase Secrets Vault',
+                      'API & Payment Keys',
                       style: GoogleFonts.montserrat(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
@@ -3907,7 +3907,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'All sensitive API keys are securely placed inside Supabase Vault & backend server storage. No secrets exist in GitHub commits or client-side bundles.',
+                  'Keys are stored securely on the backend server and never exposed to customers.',
                   style: GoogleFonts.montserrat(
                     fontSize: 12.5,
                     color: AppColors.textSecondary,
@@ -3919,8 +3919,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   controller: bigisubCtrl,
                   obscureText: true,
                   decoration: const InputDecoration(
-                    labelText: 'Provider API Gateway Token (Social & Education)',
-                    hintText: 'Paste token to rotate in Supabase Vault',
+                    labelText: 'Fulfillment API Token (Social & Exam E-Pins)',
+                    hintText: 'Paste new API token to update',
                     prefixIcon: Icon(Icons.token_rounded),
                   ),
                 ),
@@ -4027,7 +4027,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Provider Base Rate: ₦${baseAmount.toStringAsFixed(2)} ${service.displayUnit}',
+                  'Base Cost: ₦${baseAmount.toStringAsFixed(2)} ${service.displayUnit}',
                   style: GoogleFonts.montserrat(
                     fontSize: 12,
                     color: AppColors.textSecondary,
@@ -4155,7 +4155,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Provider Base Price: ₦${_currencyFormat.format(basePrice)}',
+                  'Base Cost: ₦${_currencyFormat.format(basePrice)}',
                   style: GoogleFonts.montserrat(
                     fontSize: 12,
                     color: AppColors.textSecondary,

@@ -19,15 +19,17 @@ function resolveBigisubToken(): string {
 
 function sanitizeText(text: string): string {
   if (!text) return text;
+  if (/merchant balance|funding your main wallet|top up your merchant/i.test(text)) {
+    return "Service temporarily unavailable. Please try again shortly or contact support.";
+  }
   return text
-    .replace(/bigi\s*sub/gi, "Resolva Gateway")
-    .replace(/bigisub/gi, "Resolva Gateway")
-    .replace(/bilalsada\s*sub/gi, "Resolva Gateway")
-    .replace(/bilalsadasub/gi, "Resolva Gateway")
-    .replace(/marketing\s*hub/gi, "Resolva")
-    .replace(/\bmarketing\b/gi, "Resolva")
-    .replace(/api\.bigisub\.ng/gi, "gateway.resolva.ng")
-    .replace(/api\.bilalsadasub\.com/gi, "gateway.resolva.ng");
+    .replace(/bigi\s*sub/gi, "RESOLVA")
+    .replace(/bigisub/gi, "RESOLVA")
+    .replace(/bilalsada\s*sub/gi, "RESOLVA")
+    .replace(/bilalsadasub/gi, "RESOLVA")
+    .replace(/marketing\s*hub/gi, "RESOLVA")
+    .replace(/api\.bigisub\.ng/gi, "resolva.ng")
+    .replace(/api\.bilalsadasub\.com/gi, "resolva.ng");
 }
 
 function sanitizeDeep(obj: unknown): unknown {

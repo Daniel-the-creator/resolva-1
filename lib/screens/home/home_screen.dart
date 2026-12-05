@@ -173,7 +173,7 @@ class _HeroSection extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         Text(
-          'Accelerate your Instagram, TikTok, YouTube, X, Facebook & WhatsApp growth instantly — plus access other services like Examination E-Pins on RESOLVA.',
+          'Grow your Instagram, TikTok, YouTube, X, Facebook & WhatsApp accounts with live tracking — plus buy instant WAEC, NECO & NABTEB Exam E-Pins.',
           style: GoogleFonts.montserrat(
             fontSize: isMobile ? 15 : 17,
             color: AppColors.white.withValues(alpha: 0.8),
@@ -228,7 +228,7 @@ class _HeroSection extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Other Services', style: GoogleFonts.montserrat(fontWeight: FontWeight.w700)),
+                    Text('Exam E-Pins', style: GoogleFonts.montserrat(fontWeight: FontWeight.w700)),
                     const SizedBox(width: 6),
                     const Icon(Icons.arrow_forward_rounded, size: 16),
                   ],
@@ -266,7 +266,7 @@ class _HeroSection extends StatelessWidget {
           const SizedBox(height: 12),
           _buildMiniServiceCard(
             Icons.school_rounded,
-            'Other Services · Exam E-Pins',
+            'Exam E-Pins',
             'WAEC • NECO • NABTEB • JAMB',
             AppColors.royalBlue,
             const [
@@ -444,8 +444,8 @@ class _ServicesSection extends StatelessWidget {
         child: ServiceCard(
           icon: Icons.school_rounded,
           iconColor: AppColors.royalBlue,
-          title: 'Other Services — Exam E-Pins',
-          description: 'Get instant examination result-checking pins and scratch cards for WAEC, NECO, NABTEB, and JAMB.',
+          title: 'Exam E-Pins',
+          description: 'Buy official WAEC, NECO, NABTEB, and JAMB result-checker PINs with instant delivery.',
           tags: const ['WAEC', 'NECO', 'NABTEB', 'JAMB'],
           tagLogos: const {
             'WAEC': 'assets/images/waec_logo.png',
@@ -483,10 +483,10 @@ class _HowItWorksSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = [
-      _StepData(Icons.search_rounded, 'Choose a Service', 'Select a social media boosting package or browse other services like Examination E-Pins.'),
-      _StepData(Icons.shopping_cart_rounded, 'Enter Details', 'Provide your social profile/post link or select the quantity of e-pins you need.'),
-      _StepData(Icons.payment_rounded, 'Fund & Pay Securely', 'Pay instantly using your Paystack-funded wallet balance, card, transfer, or USSD.'),
-      _StepData(Icons.check_circle_rounded, 'Instant Fulfillment', 'Watch your social media engagement grow or copy your delivered e-pin from your dashboard.'),
+      _StepData(Icons.search_rounded, 'Choose a Service', 'Select a social media boosting package or an Exam E-Pin.'),
+      _StepData(Icons.shopping_cart_rounded, 'Enter Details', 'Enter your profile or post link, quantity, and delivery style (All at Once or in batches).'),
+      _StepData(Icons.payment_rounded, 'Fund & Pay Securely', 'Fund your wallet via Paystack. Your wallet is only debited once your order starts.'),
+      _StepData(Icons.check_circle_rounded, 'Track Live & Share Receipt', 'Watch follower growth in real time, get email alerts, and share receipts as PNG or PDF.'),
     ];
 
     return Container(
@@ -601,9 +601,9 @@ class _WhyChooseSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reasons = [
-      _ReasonData(Icons.trending_up_rounded, 'High-Retention Boosting', 'Real-time social media growth for Instagram, TikTok, YouTube, X, Facebook & WhatsApp.'),
-      _ReasonData(Icons.flash_on_rounded, 'Instant Automated Delivery', 'Campaigns and other digital services trigger immediately after payment confirmation.'),
-      _ReasonData(Icons.verified_rounded, 'Genuine Other Services', 'All WAEC, NECO, NABTEB & JAMB examination e-pins are sourced from authorised channels.'),
+      _ReasonData(Icons.trending_up_rounded, 'Live Progress & Batch Tracking', 'Track follower growth in real time—all at once or in batches of 10s, 20s, 30s, or 50s.'),
+      _ReasonData(Icons.flash_on_rounded, 'Safe Debit-on-Start', 'Your wallet is only debited once your order starts processing, with instant receipts.'),
+      _ReasonData(Icons.verified_rounded, 'Official Exam E-Pins', 'All WAEC, NECO, NABTEB & JAMB result checker PINs are sourced from authorised channels.'),
       _ReasonData(Icons.lock_rounded, 'Paystack Secured Wallet', 'Fund your wallet seamlessly via Paystack using Card, Bank Transfer, or USSD.'),
       _ReasonData(Icons.devices_rounded, 'Access Anywhere', 'Manage your social media orders and e-pins on phone, tablet, or computer.'),
       _ReasonData(Icons.support_agent_rounded, '24/7 Customer Support', 'Get dedicated assistance whenever you need help from our team.'),
@@ -722,8 +722,8 @@ class _FaqPreviewSection extends StatelessWidget {
        'Yes. We never ask for your social media password—only your public profile or post link is required to deliver your order safely.'),
       ('How do I fund my wallet?',
        'Click "Fund Wallet" on your dashboard to top up instantly via Paystack using Bank Transfer, Debit Card, or USSD. Your balance updates automatically once payment is confirmed.'),
-      ('What other services are available on RESOLVA?',
-       'Under Other Services, you can purchase instant WAEC, NECO, NABTEB, and JAMB examination scratch cards and e-pins.'),
+      ('Can I download or share my transaction receipts?',
+       'Yes. Every wallet top-up, Exam E-Pin purchase, and Social Media Boosting order generates an official RESOLVA receipt you can share or save as an Image (PNG) or PDF.'),
     ];
 
     return Container(

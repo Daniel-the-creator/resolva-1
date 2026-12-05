@@ -377,11 +377,11 @@ $_baseFooter
     return '''
 $_baseHeader
         <div style="display: inline-block; background-color: #DBEAFE; color: #1E40AF; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;">
-          ✓ ORDER CONFIRMED & DISPATCHED
+          ✓ ORDER STARTED & IN PROGRESS
         </div>
-        <h2 class="h1">Social Media Boosting Order Confirmed</h2>
+        <h2 class="h1">Social Media Boosting Order Started</h2>
         <p class="p">Hello <strong>$fullName</strong>,</p>
-        <p class="p">Your order for <strong>${service.name}</strong> has been received and queued with the Resolva Gateway network.</p>
+        <p class="p">Your order for <strong>${service.name}</strong> has started processing on RESOLVA, and your wallet has been debited. You can track live follower/engagement growth anytime from your dashboard.</p>
 
         <table class="detail-table">
           <tr>
@@ -405,6 +405,10 @@ $_baseHeader
             <td class="val">${order.quantity} units</td>
           </tr>
           <tr>
+            <td class="label">Delivery Style</td>
+            <td class="val">${order.deliveryModeLabel}</td>
+          </tr>
+          <tr>
             <td class="label">Total Paid</td>
             <td class="val">₦${order.amount.toStringAsFixed(2)}</td>
           </tr>
@@ -414,15 +418,93 @@ $_baseHeader
           </tr>
           <tr>
             <td class="label">Status</td>
-            <td class="val" style="color: #2563EB;">Processing / In Progress</td>
+            <td class="val" style="color: #2563EB;">In Progress</td>
           </tr>
         </table>
 
         <div style="text-align: center; margin: 24px 0;">
-          <a href="${AppConfig.siteUrl}/#/dashboard" class="btn" target="_blank">Track Order Live</a>
+          <a href="${AppConfig.siteUrl}/#/dashboard/orders" class="btn" target="_blank">Track Order Live</a>
         </div>
 
-        <p class="p" style="font-size: 12.5px; color: #64748B;">You can monitor the live delivery percentage, refill guarantee, and completion status anytime from your RESOLVA dashboard.</p>
+        <p class="p" style="font-size: 12.5px; color: #64748B;">You will receive real-time progress notifications here and in your RESOLVA dashboard as your order delivers.</p>
+$_baseFooter
+''';
+  }
+
+  /// Generates a real-time progress / batch milestone / completion email for a Social Media Boosting order.
+  static String buildOrderProgressEmail({
+    required String fullName,
+    required Order order,
+    required bool isCompleted,
+  }) {
+    final delivered = order.effectiveDeliveredCount;
+    final remains = order.effectiveRemains;
+    final pct = order.effectivePercentage;
+    final badgeBg = isCompleted ? '#DCFCE7' : '#DBEAFE';
+    final badgeFg = isCompleted ? '#15803D' : '#1E40AF';
+    final badgeLabel =
+        isCompleted ? '✓ ORDER COMPLETED (100%)' : '⚡ LIVE DELIVERY UPDATE ($pct%)';
+    final heading = isCompleted
+        ? 'Your Order is 100% Completed!'
+        : 'Live Delivery Progress Update';
+    final intro = isCompleted
+        ? 'Great news! Your RESOLVA order for <strong>${order.productName}</strong> has finished delivering all <strong>${order.quantity}</strong> units.'
+        : 'Your RESOLVA order for <strong>${order.productName}</strong> is actively growing. Here is your latest live count:';
+
+    final batchRow = order.isBatchDelivery
+        ? '''
+          <tr>
+            <td class="label">Batch Progress</td>
+            <td class="val">Batch ${order.completedBatches} of ${order.totalBatches} (${order.batchSize} per batch)</td>
+          </tr>
+        '''
+        : '';
+
+    return '''
+$_baseHeader
+        <div style="display: inline-block; background-color: $badgeBg; color: $badgeFg; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 12px;">
+          $badgeLabel
+        </div>
+        <h2 class="h1">$heading</h2>
+        <p class="p">Hello <strong>$fullName</strong>,</p>
+        <p class="p">$intro</p>
+
+        <div class="pin-box" style="background-color: #F0FDF4; border-color: #16A34A;">
+          <div style="font-size: 12px; font-weight: 600; color: #15803D; margin-bottom: 4px;">DELIVERED SO FAR</div>
+          <div style="font-size: 26px; font-weight: 800; color: #166534;">$delivered / ${order.quantity} ($pct%)</div>
+        </div>
+
+        <table class="detail-table">
+          <tr>
+            <td class="label">Order ID</td>
+            <td class="val">${order.id}</td>
+          </tr>
+          <tr>
+            <td class="label">Service</td>
+            <td class="val">${order.productName}</td>
+          </tr>
+          <tr>
+            <td class="label">Start Count</td>
+            <td class="val">${order.startCount ?? 0}</td>
+          </tr>
+          <tr>
+            <td class="label">Delivered</td>
+            <td class="val" style="color: #16A34A;">$delivered</td>
+          </tr>
+          <tr>
+            <td class="label">Remaining</td>
+            <td class="val">$remains</td>
+          </tr>
+          $batchRow
+          <tr>
+            <td class="label">Status</td>
+            <td class="val">${isCompleted ? 'Completed' : (order.statusNote ?? 'Delivering')}</td>
+          </tr>
+        </table>
+
+        <div style="text-align: center; margin: 22px 0;">
+          <a href="${AppConfig.siteUrl}/#/dashboard/orders" class="btn" target="_blank">View Live Tracker & Receipt</a>
+        </div>
 $_baseFooter
 ''';
   }

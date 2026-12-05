@@ -130,10 +130,40 @@ class BigisubService {
     _edgeFnAvailable = true;
   }
 
-  /// Executes an authenticated request against Bigisub (`https://api.bigisub.ng`)
-  /// using a fast 3-tier strategy:
-  /// 1. Supabase Postgres RPC `bigisub_api_proxy` (reads `BIGISUB_API_TOKEN` from Supabase Vault)
-  /// 2. Supabase Edge Function `bigisub-proxy` (reads `BIGISUB_API_TOKEN` from Supabase Secrets)
+  static String _sanitizeText(String text) {
+    if (text.isEmpty) return text;
+    if (RegExp(r'merchant balance|funding your main wallet|top up your merchant',
+            caseSensitive: false)
+        .hasMatch(text)) {
+      return 'Service temporarily unavailable. Please try again shortly or contact support.';
+    }
+    return text
+        .replaceAll(RegExp(r'bigi\s*sub', caseSensitive: false), 'RESOLVA')
+        .replaceAll(RegExp(r'bilalsada\s*sub', caseSensitive: false), 'RESOLVA')
+        .replaceAll(RegExp(r'marketing\s*hub', caseSensitive: false), 'RESOLVA')
+        .replaceAll(
+            RegExp(r'api\.bigisub\.ng', caseSensitive: false), 'resolva.ng')
+        .replaceAll(RegExp(r'api\.bilalsadasub\.com', caseSensitive: false),
+            'resolva.ng');
+  }
+
+  static dynamic _sanitizeDeep(dynamic value) {
+    if (value is String) return _sanitizeText(value);
+    if (value is List) return value.map(_sanitizeDeep).toList();
+    if (value is Map) {
+      final out = <String, dynamic>{};
+      value.forEach((k, v) {
+        out[k.toString()] = _sanitizeDeep(v);
+      });
+      return out;
+    }
+    return value;
+  }
+
+  /// Executes an authenticated request against the fulfillment API using a fast
+  /// 3-tier strategy (Edge Function first for sub-second latency & sanitization):
+  /// 1. Supabase Edge Function `bigisub-proxy` (fast edge runtime + sanitized)
+  /// 2. Supabase Postgres RPC `bigisub_api_proxy` (fallback if edge fn unavailable)
   /// 3. Direct HTTP request if a runtime/dev token is configured
   static Future<Map<String, dynamic>?> _request({
     required String method,
@@ -142,7 +172,59 @@ class BigisubService {
   }) async {
     final client = _supabase;
 
-    // 1. Try Supabase Postgres RPC proxy (server-to-server, keeps token in Supabase Vault)
+    // 1. Try Supabase Edge Function proxy FIRST (fastest & server-sanitized)
+    if (client != null && _edgeFnAvailable) {
+      try {
+        final fnRes = await client.functions
+            .invoke(
+              'bigisub-proxy',
+              body: {
+                'method': method.toUpperCase(),
+                'path': path,
+                if (body != null) 'body': body,
+              },
+            )
+            .timeout(const Duration(seconds: 7));
+        if (fnRes.status == 404) {
+          _edgeFnAvailable = false;
+        } else if (fnRes.data != null) {
+          if (fnRes.data is Map) {
+            final map = Map<String, dynamic>.from(
+              _sanitizeDeep(fnRes.data) as Map,
+            );
+            map['_http_status'] = fnRes.status;
+            return map;
+          }
+          if (fnRes.data is String && (fnRes.data as String).isNotEmpty) {
+            final decoded = jsonDecode(fnRes.data as String);
+            if (decoded is Map) {
+              final map = Map<String, dynamic>.from(
+                _sanitizeDeep(decoded) as Map,
+              );
+              map['_http_status'] = fnRes.status;
+              return map;
+            }
+          }
+        }
+      } on FunctionException catch (e) {
+        if (e.status == 404) {
+          _edgeFnAvailable = false;
+        } else if (e.details != null) {
+          try {
+            final raw = e.details is String
+                ? jsonDecode(e.details as String)
+                : e.details;
+            if (raw is Map) {
+              final map = Map<String, dynamic>.from(_sanitizeDeep(raw) as Map);
+              map['_http_status'] = e.status;
+              return map;
+            }
+          } catch (_) {}
+        }
+      } catch (_) {}
+    }
+
+    // 2. Fallback to Supabase Postgres RPC proxy (server-to-server)
     if (client != null && _proxyRpcAvailable) {
       try {
         final rpcRes = await client
@@ -156,11 +238,13 @@ class BigisubService {
             )
             .timeout(const Duration(seconds: 6));
         if (rpcRes is Map) {
-          return Map<String, dynamic>.from(rpcRes);
+          return Map<String, dynamic>.from(_sanitizeDeep(rpcRes) as Map);
         }
         if (rpcRes is String && rpcRes.isNotEmpty) {
           final decoded = jsonDecode(rpcRes);
-          if (decoded is Map) return Map<String, dynamic>.from(decoded);
+          if (decoded is Map) {
+            return Map<String, dynamic>.from(_sanitizeDeep(decoded) as Map);
+          }
         }
       } on PostgrestException catch (e) {
         if (e.code == 'PGRST202' || e.code == '42883') {
@@ -169,44 +253,7 @@ class BigisubService {
       } catch (_) {}
     }
 
-    // 2. Try Supabase Edge Function proxy (`supabase/functions/bigisub-proxy`)
-    if (client != null && _edgeFnAvailable) {
-      try {
-        final fnRes = await client.functions
-            .invoke(
-              'bigisub-proxy',
-              body: {
-                'method': method.toUpperCase(),
-                'path': path,
-                if (body != null) 'body': body,
-              },
-            )
-            .timeout(const Duration(seconds: 6));
-        if (fnRes.status == 404) {
-          _edgeFnAvailable = false;
-        } else if (fnRes.data != null) {
-          if (fnRes.data is Map) {
-            final map = Map<String, dynamic>.from(fnRes.data as Map);
-            map['_http_status'] = fnRes.status;
-            return map;
-          }
-          if (fnRes.data is String) {
-            final decoded = jsonDecode(fnRes.data as String);
-            if (decoded is Map) {
-              final map = Map<String, dynamic>.from(decoded);
-              map['_http_status'] = fnRes.status;
-              return map;
-            }
-          }
-        }
-      } on FunctionException catch (e) {
-        if (e.status == 404) {
-          _edgeFnAvailable = false;
-        }
-      } catch (_) {}
-    }
-
-    // 3. Direct call to https://api.bigisub.ng if runtime/local token is available
+    // 3. Direct call if runtime/local token is available
     if (BigisubConfig.hasDirectToken) {
       try {
         final uri = Uri.parse('${BigisubConfig.baseUrl}$path');
@@ -227,7 +274,9 @@ class BigisubService {
         if (response.body.isNotEmpty) {
           final decoded = jsonDecode(response.body);
           if (decoded is Map) {
-            final map = Map<String, dynamic>.from(decoded);
+            final map = Map<String, dynamic>.from(
+              _sanitizeDeep(decoded) as Map,
+            );
             map['_http_status'] = response.statusCode;
             return map;
           }
@@ -342,6 +391,8 @@ class BigisubService {
     int? oldPosts,
     int? futurePosts,
     int? delayMinutes,
+    int? batchSize,
+    int? batchIntervalMinutes,
   }) async {
     final cleanTarget = targetLinkOrUsername.trim();
     final isSubscription = service.serviceType == 'Subscriptions';
@@ -352,6 +403,17 @@ class BigisubService {
       'service_id': service.bigisubServiceId,
       'quantity': quantity,
     };
+
+    // Pass drip-feed runs & interval when supported by the service and requested in batches
+    if (service.hasDripfeed &&
+        batchSize != null &&
+        batchSize > 0 &&
+        batchSize < quantity) {
+      final runs = (quantity / batchSize).ceil();
+      payload['runs'] = runs;
+      payload['interval'] = (batchIntervalMinutes ?? 15).clamp(5, 1440);
+      payload['quantity'] = batchSize;
+    }
 
     if (isSubscription) {
       payload['username'] = cleanTarget.replaceFirst(RegExp(r'^@'), '');
@@ -418,17 +480,17 @@ class BigisubService {
         remains: remains,
         deliveredCount: delivered,
         deliveryPercentage: pct,
-        statusNote: 'Order queued with Resolva Gateway',
+        statusNote: 'Order started — delivery in progress',
         canCancel: service.hasCancel,
         canRefill: service.hasRefill,
         canRefresh: true,
         message:
-            (response['message'] ?? 'Order placed successfully').toString(),
+            (response['message'] ?? 'Order placed and started successfully')
+                .toString(),
       );
     }
 
     // Surface any upstream error (any non-success response) to the caller so the wallet is NOT debited
-    final httpStatus = response?['_http_status'] as int?;
     if (response != null && response['success'] != true) {
       // Extract the most specific error message available
       String errMsg = 'Service temporarily unavailable. Please try again or contact support.';
@@ -440,7 +502,9 @@ class BigisubService {
         final msgs = <String>[];
         errors.forEach((k, v) {
           if (v is List) {
-            for (final m in v) msgs.add(m.toString());
+            for (final m in v) {
+              msgs.add(m.toString());
+            }
           } else {
             msgs.add(v.toString());
           }
@@ -586,9 +650,10 @@ class BigisubService {
       );
     }
     return (
-      ok: true,
-      message:
-          'Refill request queued for order $tranId. Refills are processed within 24–48 hours.',
+      ok: false,
+      message: (res?['message'] ??
+              'Refill is currently unavailable for this order. Please try again later.')
+          .toString(),
     );
   }
 

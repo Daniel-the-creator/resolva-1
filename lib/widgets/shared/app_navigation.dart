@@ -232,7 +232,7 @@ class ResolvaAppBar extends StatelessWidget implements PreferredSizeWidget {
         icon: Icons.trending_up_rounded,
       ),
       _NavItem(
-        label: 'Other Services (Exam E-Pins)',
+        label: 'Exam E-Pins',
         isActive: currentIndex == 1,
         onTap: () => onNavigate('/exam-pins'),
         icon: Icons.school_rounded,
@@ -603,7 +603,7 @@ class ResolvaDrawer extends StatelessWidget {
                 ] else ...[
                   _DrawerItem(
                     icon: Icons.grid_view_rounded,
-                    label: 'Dashboard Overview',
+                    label: 'Dashboard',
                     onTap: () {
                       Navigator.pop(context);
                       onNavigate('/dashboard');
@@ -619,7 +619,7 @@ class ResolvaDrawer extends StatelessWidget {
                   ),
                   _DrawerItem(
                     icon: Icons.school_rounded,
-                    label: 'Other Services (Exam E-Pins)',
+                    label: 'Exam E-Pins',
                     onTap: () {
                       Navigator.pop(context);
                       onNavigate('/exam-pins');

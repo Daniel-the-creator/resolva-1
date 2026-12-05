@@ -9,10 +9,11 @@ import '../../controllers/dashboard_controller.dart';
 import '../../controllers/social_controller.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
-import '../../data/models/order.dart';
 import '../../data/models/social_service.dart';
 import '../../widgets/shared/app_navigation.dart';
 import '../../widgets/shared/common_widgets.dart';
+import '../../widgets/shared/live_order_tracker_dialog.dart';
+import '../../widgets/shared/receipt_dialog.dart';
 
 String? _socialLogoAsset(String platformKey) {
   final k = platformKey.toLowerCase();
@@ -131,7 +132,7 @@ class _ServiceListViewState extends State<_ServiceListView> {
                       const SectionHeading(
                         title: 'Social Media Boosting',
                         subtitle:
-                            'Official Growth Network — High-retention followers, views, likes, comments & engagement across Instagram, TikTok, YouTube, X, Facebook, Telegram, WhatsApp, Audiomack & Spotify.',
+                            'Grow your Instagram, TikTok, YouTube, X, Facebook, WhatsApp & Telegram accounts with live real-time tracking.',
                       ),
                       const SizedBox(height: 20),
 
@@ -200,7 +201,7 @@ class _ServiceListViewState extends State<_ServiceListView> {
                                       ),
                                       const SizedBox(width: 5),
                                       Text(
-                                        'Fund Wallet (Paystack)',
+                                        'Fund Wallet',
                                         style: GoogleFonts.montserrat(
                                           fontSize: 11.5,
                                           fontWeight: FontWeight.w700,
@@ -1297,7 +1298,107 @@ class _OrderFormViewState extends State<_OrderFormView> {
                                   color: AppColors.textTertiary,
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 20),
+
+                              // Delivery Style: All at Once vs Batches (10s, 20s, 30s, 50s)
+                              _fieldLabel('Delivery Style & Tracking'),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  ChoiceChip(
+                                    label: const Text('All at Once'),
+                                    selected:
+                                        ctrl.deliveryMode.value == 'all_at_once',
+                                    onSelected: (_) =>
+                                        ctrl.setDeliveryMode('all_at_once'),
+                                    selectedColor: AppColors.royalBlue
+                                        .withValues(alpha: 0.14),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    labelStyle: GoogleFonts.montserrat(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: ctrl.deliveryMode.value ==
+                                              'all_at_once'
+                                          ? AppColors.royalBlue
+                                          : AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  ...ctrl.batchSizeOptions.map((size) {
+                                    final enabled = ctrl.quantity.value > size;
+                                    final selected =
+                                        ctrl.deliveryMode.value == 'batches' &&
+                                            ctrl.batchSize.value == size;
+                                    return ChoiceChip(
+                                      label: Text('In ${size}s'),
+                                      selected: selected,
+                                      onSelected: enabled
+                                          ? (_) => ctrl.setBatchSize(size)
+                                          : null,
+                                      selectedColor: AppColors.emeraldGreen
+                                          .withValues(alpha: 0.14),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(999),
+                                      ),
+                                      labelStyle: GoogleFonts.montserrat(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: selected
+                                            ? AppColors.emeraldGreen
+                                            : (enabled
+                                                ? AppColors.textSecondary
+                                                : AppColors.textMuted),
+                                      ),
+                                    );
+                                  }),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 9,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.emeraldGreen
+                                      .withValues(alpha: 0.07),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: AppColors.emeraldGreen
+                                        .withValues(alpha: 0.22),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.track_changes_rounded,
+                                      size: 16,
+                                      color: AppColors.emeraldGreen,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        ctrl.deliveryMode.value == 'batches' &&
+                                                ctrl.batchSize.value <
+                                                    ctrl.quantity.value
+                                            ? 'Tracked in ${ctrl.estimatedBatches} batches of ${ctrl.batchSize.value}. Real-time dashboard & email alerts sent as each batch delivers.'
+                                            : 'Delivered all at once with live count tracking (1, 2, 3...) and automatic email notifications.',
+                                        style: GoogleFonts.montserrat(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.primaryNavy,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 22),
 
                               // Order Summary & Wallet Balance Verification
                               Container(
@@ -1338,7 +1439,16 @@ class _OrderFormViewState extends State<_OrderFormView> {
                                     ),
                                     const SizedBox(height: 6),
                                     _summaryRow(
-                                      'Your Wallet Balance',
+                                      'Delivery Style',
+                                      ctrl.deliveryMode.value == 'batches' &&
+                                              ctrl.batchSize.value <
+                                                  ctrl.quantity.value
+                                          ? 'In ${ctrl.batchSize.value}s (${ctrl.estimatedBatches} batches)'
+                                          : 'All at Once',
+                                    ),
+                                    const SizedBox(height: 6),
+                                    _summaryRow(
+                                      'Wallet Balance',
                                       '₦${_fmt.format(dashCtrl.walletBalance.value)}',
                                       valueColor: hasEnoughBalance
                                           ? AppColors.emeraldGreen
@@ -1459,7 +1569,28 @@ class _OrderFormViewState extends State<_OrderFormView> {
                                 ),
                               ],
 
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 16),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.shield_outlined,
+                                    size: 15,
+                                    color: AppColors.emeraldGreen,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      'Your wallet is only debited once your order starts processing.',
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
                               SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton.icon(
@@ -1490,10 +1621,10 @@ class _OrderFormViewState extends State<_OrderFormView> {
                                         ),
                                   label: Text(
                                     ctrl.isSubmittingOrder.value
-                                        ? 'Processing Order...'
+                                        ? 'Starting Order...'
                                         : (hasEnoughBalance
-                                            ? 'Pay from Wallet & Place Order (₦${_fmt.format(total)})'
-                                            : 'Fund Wallet via Paystack to Order'),
+                                            ? 'Place Order (₦${_fmt.format(total)})'
+                                            : 'Fund Wallet to Order'),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: hasEnoughBalance
@@ -1601,6 +1732,9 @@ class _OrderFormViewState extends State<_OrderFormView> {
         customText: _customTextController.text.trim(),
         pollAnswerNumber: widget.controller.pollAnswerNumber.value,
         hashtag: _hashtagController.text.trim(),
+        deliveryMode: widget.controller.deliveryMode.value,
+        batchSize: widget.controller.batchSize.value,
+        batchIntervalMinutes: widget.controller.batchIntervalMinutes.value,
       );
 
       if (!context.mounted) return;
@@ -1609,178 +1743,19 @@ class _OrderFormViewState extends State<_OrderFormView> {
         return;
       }
 
-      _showOrderReceiptDialog(context, res.order!, service, platform);
+      final createdOrder = res.order!;
+      await showResolvaOrderReceipt(
+        context,
+        createdOrder,
+        onTrackLive: () {
+          if (context.mounted) {
+            showLiveOrderTrackerDialog(context, orderId: createdOrder.id);
+          }
+        },
+      );
     } finally {
       widget.controller.isSubmittingOrder.value = false;
     }
-  }
-
-  void _showOrderReceiptDialog(
-    BuildContext context,
-    Order order,
-    SocialService service,
-    SocialPlatform platform,
-  ) {
-    showDialog(
-      context: context,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Padding(
-            padding: const EdgeInsets.all(28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    color: AppColors.emeraldGreen.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.verified_rounded,
-                    size: 34,
-                    color: AppColors.emeraldGreen,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Social Boosting Order Placed!',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primaryNavy,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Your order has been dispatched to the Resolva Gateway and is now being processed.',
-                  style: GoogleFonts.montserrat(
-                    fontSize: 12.5,
-                    color: AppColors.textSecondary,
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 18),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    children: [
-                      _receiptRow('Transaction ID', order.id),
-                      const SizedBox(height: 6),
-                      _receiptRow(
-                        'Platform',
-                        '${platform.name} (${service.countryLabel})',
-                      ),
-                      const SizedBox(height: 6),
-                      _receiptRow('Service', service.name),
-                      const SizedBox(height: 6),
-                      _receiptRow('Target', order.targetUrl ?? ''),
-                      const SizedBox(height: 6),
-                      _receiptRow('Quantity', _fmt.format(order.quantity)),
-                      const SizedBox(height: 6),
-                      _receiptRow(
-                        'Start Count / Remains',
-                        '${order.startCount ?? 0} / ${order.remains ?? order.quantity}',
-                      ),
-                      const SizedBox(height: 6),
-                      _receiptRow('Paid From', 'RESOLVA Wallet Balance'),
-                      const Divider(height: 18),
-                      _receiptRow(
-                        'Total Paid',
-                        '₦${_fmt.format(order.amount)}',
-                        highlight: true,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          Clipboard.setData(ClipboardData(text: order.id));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Order ID copied to clipboard!'),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.copy_rounded, size: 15),
-                        label: const Text('Copy ID'),
-                        style: OutlinedButton.styleFrom(
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          widget.controller.clearSelection();
-                          widget.onNavigate('/dashboard/orders');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.royalBlue,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                        ),
-                        child: const Text('Track in Dashboard'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _receiptRow(String label, String value, {bool highlight = false}) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: GoogleFonts.montserrat(
-            fontSize: 12,
-            color: AppColors.textSecondary,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.end,
-            style: GoogleFonts.montserrat(
-              fontSize: highlight ? 14 : 12,
-              fontWeight: highlight ? FontWeight.w800 : FontWeight.w600,
-              color: highlight ? AppColors.primaryNavy : AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }
 

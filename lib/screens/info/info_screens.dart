@@ -137,7 +137,7 @@ class AboutScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          'From content creators, influencers, and businesses scaling their social media reach across Instagram, TikTok, YouTube, X, Facebook & WhatsApp, to students accessing other services such as instant WAEC, NECO, NABTEB, and JAMB examination e-pins, RESOLVA serves as your dependable digital growth platform.',
+                          'From content creators, influencers, and businesses scaling their reach across Instagram, TikTok, YouTube, X, Facebook & WhatsApp, to students purchasing instant WAEC, NECO, NABTEB, and JAMB Exam E-Pins, RESOLVA is your dependable digital services platform.',
                           style: GoogleFonts.montserrat(
                             fontSize: 15,
                             color: AppColors.textSecondary,
@@ -379,7 +379,7 @@ class _ContactScreenState extends State<ContactScreen> {
   final _categories = [
     'Social Media Boosting Order',
     'Payment or Wallet Funding',
-    'Other Services (Exam E-Pin Issue)',
+    'Exam E-Pin Issue',
     'CAC Registration Inquiry',
     'Partnership / Bulk Order',
     'Other Inquiries',
@@ -847,12 +847,12 @@ class _FaqScreenState extends State<FaqScreen> {
       'a': 'Yes. We have a 100% money-back guarantee for failed transactions that cannot be fulfilled within our service level agreement.',
     },
     {
-      'cat': 'Other Services (Exam E-Pins)',
+      'cat': 'Exam E-Pins',
       'q': 'How quickly will I receive my WAEC, NECO, NABTEB, or JAMB PIN?',
       'a': 'Immediately. As soon as your payment is confirmed, your examination e-pin is generated and stored directly in your dashboard Order & E-PIN Vault.',
     },
     {
-      'cat': 'Other Services (Exam E-Pins)',
+      'cat': 'Exam E-Pins',
       'q': 'How many times can I use a WAEC scratch card PIN to check results?',
       'a': 'According to WAEC guidelines, an authentic result checker PIN can be used up to 5 times for a single candidate examination number.',
     },
@@ -917,7 +917,7 @@ class _FaqScreenState extends State<FaqScreen> {
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
-                                children: ['All', 'Social Media Boosting', 'Payments', 'Other Services (Exam E-Pins)', 'CAC Registration']
+                                children: ['All', 'Social Media Boosting', 'Payments', 'Exam E-Pins', 'CAC Registration']
                                     .map((cat) {
                                   final isSelected = _selectedCategory == cat;
                                   return Padding(

@@ -26,6 +26,14 @@ class SocialController extends GetxController {
   final futurePosts = 0.obs;
   final delayMinutes = 0.obs;
 
+  // Batch / drip-feed delivery preferences ('all_at_once' or 'batches')
+  final deliveryMode = 'all_at_once'.obs;
+  final batchSize = 10.obs;
+  final batchIntervalMinutes = 15.obs;
+
+  final batchSizeOptions = const [10, 20, 30, 50];
+  final batchIntervalOptions = const [10, 15, 30, 60];
+
   final isLoadingCatalog = false.obs;
   final isSubmittingOrder = false.obs;
 
@@ -169,6 +177,9 @@ class SocialController extends GetxController {
     oldPosts.value = 0;
     futurePosts.value = 0;
     delayMinutes.value = 0;
+    deliveryMode.value = 'all_at_once';
+    batchSize.value = 10;
+    batchIntervalMinutes.value = 15;
   }
 
   void clearSelection() {
@@ -176,6 +187,37 @@ class SocialController extends GetxController {
     quantity.value = 0;
     profileUrl.value = '';
     customText.value = '';
+    deliveryMode.value = 'all_at_once';
+    batchSize.value = 10;
+    batchIntervalMinutes.value = 15;
+  }
+
+  void setDeliveryMode(String mode) {
+    deliveryMode.value = mode;
+    if (mode == 'batches' && batchSize.value >= quantity.value) {
+      final valid = batchSizeOptions.where((s) => s < quantity.value).toList();
+      if (valid.isNotEmpty) {
+        batchSize.value = valid.first;
+      }
+    }
+  }
+
+  void setBatchSize(int size) {
+    batchSize.value = size;
+    deliveryMode.value = 'batches';
+  }
+
+  void setBatchInterval(int minutes) {
+    batchIntervalMinutes.value = minutes;
+  }
+
+  int get estimatedBatches {
+    if (deliveryMode.value != 'batches' ||
+        batchSize.value <= 0 ||
+        batchSize.value >= quantity.value) {
+      return 1;
+    }
+    return (quantity.value / batchSize.value).ceil();
   }
 
   void setQuantity(int qty) {

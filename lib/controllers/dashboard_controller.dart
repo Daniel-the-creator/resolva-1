@@ -41,6 +41,11 @@ class DashboardController extends GetxController {
   final orderUpdates = true.obs;
   final promotionalEmails = false.obs;
 
+  // Real-time order polling state
+  Timer? _orderPollTimer;
+  final isPollingOrders = false.obs;
+  final Set<String> _emailedMilestones = <String>{};
+
   final List<String> orderFilters = [
     'All',
     'Completed',
@@ -65,12 +70,15 @@ class DashboardController extends GetxController {
           _syncFromAuth();
           _hydrateWalletFromSupabase();
           _ensureWelcomeNotification();
+          startActiveOrderPolling();
         } else {
+          stopActiveOrderPolling();
           orders.clear();
           filteredOrders.clear();
           transactions.clear();
           notifications.clear();
           creditedReferences.clear();
+          _emailedMilestones.clear();
           walletBalance.value = 0.0;
         }
       });
@@ -78,7 +86,51 @@ class DashboardController extends GetxController {
       if (auth.isLoggedIn.value) {
         _hydrateWalletFromSupabase();
         _ensureWelcomeNotification();
+        startActiveOrderPolling();
       }
+    }
+  }
+
+  @override
+  void onClose() {
+    stopActiveOrderPolling();
+    super.onClose();
+  }
+
+  /// Starts lightweight real-time polling for any active Social Media Boosting
+  /// orders so delivery counters, notifications, and emails update automatically.
+  void startActiveOrderPolling() {
+    _orderPollTimer?.cancel();
+    _orderPollTimer = Timer.periodic(const Duration(seconds: 25), (_) {
+      _pollActiveSocialOrders();
+    });
+  }
+
+  void stopActiveOrderPolling() {
+    _orderPollTimer?.cancel();
+    _orderPollTimer = null;
+  }
+
+  Future<void> _pollActiveSocialOrders() async {
+    if (isPollingOrders.value) return;
+    final active = orders
+        .where(
+          (o) =>
+              !o.category.contains('Exam') &&
+              (o.fulfilmentStatus == OrderFulfilmentStatus.processing ||
+                  o.fulfilmentStatus == OrderFulfilmentStatus.pending),
+        )
+        .take(5)
+        .toList();
+    if (active.isEmpty) return;
+
+    isPollingOrders.value = true;
+    try {
+      for (final ord in active) {
+        await refreshSocialOrderReceipt(ord, notifyOnChange: true);
+      }
+    } finally {
+      isPollingOrders.value = false;
     }
   }
 
@@ -213,6 +265,10 @@ class DashboardController extends GetxController {
         'canCancel': o.canCancel,
         'canRefill': o.canRefill,
         'canRefresh': o.canRefresh,
+        'deliveryMode': o.deliveryMode,
+        'batchSize': o.batchSize,
+        'batchIntervalMinutes': o.batchIntervalMinutes,
+        'lastSyncedAt': o.lastSyncedAt?.toIso8601String(),
       };
 
   Order _orderFromJson(Map<String, dynamic> m) => Order(
@@ -245,6 +301,12 @@ class DashboardController extends GetxController {
         canCancel: m['canCancel'] == true,
         canRefill: m['canRefill'] == true,
         canRefresh: m['canRefresh'] != false,
+        deliveryMode: (m['deliveryMode'] ?? 'all_at_once').toString(),
+        batchSize: (m['batchSize'] as num?)?.toInt(),
+        batchIntervalMinutes: (m['batchIntervalMinutes'] as num?)?.toInt(),
+        lastSyncedAt: m['lastSyncedAt'] != null
+            ? DateTime.tryParse('${m['lastSyncedAt']}')
+            : null,
       );
 
   Map<String, dynamic> _transactionToJson(Transaction t) => {
@@ -277,7 +339,7 @@ class DashboardController extends GetxController {
         id: 'NOTIF-WELCOME',
         title: 'Welcome to RESOLVA, $displayName!',
         message:
-            'Your account is active. Fund your wallet via Paystack to boost your social media accounts or access other services like Examination E-Pins.',
+            'Your account is active. Fund your wallet to boost social media accounts or buy instant WAEC, NECO & NABTEB Exam E-Pins.',
         date: DateTime.now(),
         type: NotificationType.support,
         isRead: false,
@@ -557,9 +619,8 @@ class DashboardController extends GetxController {
     );
   }
 
-  /// Places a live **Social Media Boosting** order via Bigisub Marketing Hub
-  /// (`POST https://api.bigisub.ng/api/v2/marketinghub/order/create/`) and deducts
-  /// the cost from the user's RESOLVA Wallet Balance.
+  /// Places a live **Social Media Boosting** order and debits the user's
+  /// wallet strictly AFTER the order is accepted and started.
   Future<({Order? order, String? error})> placeSocialBoostingOrder({
     required SocialService service,
     required String platformName,
@@ -571,6 +632,9 @@ class DashboardController extends GetxController {
     int? oldPosts,
     int? futurePosts,
     int? delayMinutes,
+    String deliveryMode = 'all_at_once',
+    int? batchSize,
+    int? batchIntervalMinutes,
   }) async {
     final total = service.calculatePrice(quantity);
     if (walletBalance.value < total) {
@@ -578,10 +642,16 @@ class DashboardController extends GetxController {
       return (
         order: null,
         error:
-            'Insufficient wallet balance. You need ₦$shortfall more in your wallet to place this order.',
+            'Insufficient wallet balance. You need ₦$shortfall more to place this order.',
       );
     }
 
+    final useBatches = deliveryMode == 'batches' &&
+        batchSize != null &&
+        batchSize > 0 &&
+        batchSize < quantity;
+
+    // Submit order first — NEVER debit wallet unless order starts successfully
     final apiRes = await BigisubService.createMarketingOrder(
       service: service,
       targetLinkOrUsername: targetLinkOrUsername,
@@ -592,6 +662,8 @@ class DashboardController extends GetxController {
       oldPosts: oldPosts,
       futurePosts: futurePosts,
       delayMinutes: delayMinutes,
+      batchSize: useBatches ? batchSize : null,
+      batchIntervalMinutes: useBatches ? batchIntervalMinutes : null,
     );
 
     if (!apiRes.isSuccess) {
@@ -601,10 +673,15 @@ class DashboardController extends GetxController {
     final now = DateTime.now();
     final orderId = apiRes.tranId.isNotEmpty
         ? apiRes.tranId
-        : 'SOCL_${now.millisecondsSinceEpoch.toString().substring(5)}';
+        : 'RSV_${now.millisecondsSinceEpoch.toString().substring(5)}';
     final txnRef = 'TXN-$orderId';
 
+    // Order is accepted and running — now debit wallet
     walletBalance.value = (walletBalance.value - total).clamp(0.0, double.infinity);
+
+    final batchNote = useBatches
+        ? ' • Batches of $batchSize (${(quantity / batchSize).ceil()} batches)'
+        : '';
 
     final newOrder = Order(
       id: orderId,
@@ -617,7 +694,7 @@ class DashboardController extends GetxController {
           ? OrderFulfilmentStatus.completed
           : OrderFulfilmentStatus.processing,
       details:
-          '$platformName (${service.countryLabel}) — ${service.name} • Qty: $quantity • Target: $targetLinkOrUsername',
+          '$platformName (${service.countryLabel}) — ${service.name} • Qty: $quantity$batchNote • Target: $targetLinkOrUsername',
       quantity: quantity,
       recipientEmail:
           email.value.isNotEmpty ? email.value : AppConfig.supportEmail,
@@ -633,6 +710,10 @@ class DashboardController extends GetxController {
       canCancel: apiRes.canCancel,
       canRefill: apiRes.canRefill,
       canRefresh: apiRes.canRefresh,
+      deliveryMode: useBatches ? 'batches' : 'all_at_once',
+      batchSize: useBatches ? batchSize : null,
+      batchIntervalMinutes: useBatches ? (batchIntervalMinutes ?? 15) : null,
+      lastSyncedAt: now,
     );
 
     orders.insert(0, newOrder);
@@ -654,9 +735,9 @@ class DashboardController extends GetxController {
       0,
       AppNotification(
         id: 'NOTIF-${now.millisecondsSinceEpoch}',
-        title: 'Social Boosting Order Placed ($orderId)',
+        title: 'Order Started ($orderId)',
         message:
-            'Your order for ${service.name} (Qty: $quantity) has been confirmed and placed with Resolva Gateway.',
+            'Your order for ${service.name} (Qty: $quantity${useBatches ? ", in batches of $batchSize" : ""}) has started. ₦${total.toStringAsFixed(0)} debited from your wallet.',
         date: now,
         type: NotificationType.orderConfirmed,
         isRead: false,
@@ -868,12 +949,20 @@ class DashboardController extends GetxController {
     return (order: newOrder, error: null);
   }
 
-  /// Refreshes a Social Media Boosting order's delivery progress from Bigisub
-  /// (`POST /api/v2/marketinghub/order/refresh/` + `GET /api/v2/marketinghub/order/receipt/`).
-  Future<Order> refreshSocialOrderReceipt(Order order) async {
+  /// Refreshes a Social Media Boosting order's live delivery progress and
+  /// triggers real-time in-app & email notifications on batch milestones or completion.
+  Future<Order> refreshSocialOrderReceipt(
+    Order order, {
+    bool notifyOnChange = true,
+  }) async {
     final tranId = order.bigisubTranId ?? order.id;
     await BigisubService.refreshMarketingOrder(tranId);
     final receipt = await BigisubService.getMarketingOrderReceipt(tranId);
+    final now = DateTime.now();
+
+    final prevDelivered = order.effectiveDeliveredCount;
+    final prevBatches = order.completedBatches;
+    final prevStatus = order.fulfilmentStatus;
 
     Order updated = order;
     if (receipt != null) {
@@ -893,10 +982,12 @@ class DashboardController extends GetxController {
         canCancel: receipt.canCancel,
         canRefill: receipt.canRefill,
         canRefresh: receipt.canRefresh,
+        lastSyncedAt: now,
       );
     } else {
       updated = order.copyWith(
-        statusNote: 'Synced with Resolva Gateway',
+        statusNote: order.statusNote ?? 'In progress',
+        lastSyncedAt: now,
       );
     }
 
@@ -906,6 +997,133 @@ class DashboardController extends GetxController {
       filterOrders(selectedOrderFilter.value);
       _saveLocalCache();
     }
+
+    if (notifyOnChange && receipt != null) {
+      final newDelivered = updated.effectiveDeliveredCount;
+      final newBatches = updated.completedBatches;
+      final justCompleted = prevStatus != OrderFulfilmentStatus.completed &&
+          updated.fulfilmentStatus == OrderFulfilmentStatus.completed;
+      final justCancelled = prevStatus != OrderFulfilmentStatus.cancelled &&
+          updated.fulfilmentStatus == OrderFulfilmentStatus.cancelled;
+      final batchMilestoneHit =
+          updated.isBatchDelivery && newBatches > prevBatches && !justCompleted;
+      final grewSignificantly = !updated.isBatchDelivery &&
+          newDelivered > prevDelivered &&
+          !justCompleted;
+
+      final custEmail =
+          email.value.isNotEmpty ? email.value : AppConfig.supportEmail;
+      final custName =
+          fullName.value.isNotEmpty ? fullName.value : 'Valued Customer';
+
+      if (justCompleted) {
+        final key = '${updated.id}:completed';
+        if (_emailedMilestones.add(key)) {
+          notifications.insert(
+            0,
+            AppNotification(
+              id: 'NOTIF-${now.millisecondsSinceEpoch}',
+              title: 'Order Completed! (${updated.id})',
+              message:
+                  'All ${updated.quantity} units of ${updated.productName} have been delivered (100%).',
+              date: now,
+              type: NotificationType.orderCompleted,
+              isRead: false,
+            ),
+          );
+          unawaited(
+            EmailNotificationService.sendEmail(
+              recipientEmail: custEmail,
+              recipientName: custName,
+              subject: 'Order Completed: ${updated.productName} (${updated.id})',
+              templateType: 'social_boosting_completed',
+              htmlContent: EmailNotificationService.buildOrderProgressEmail(
+                fullName: custName,
+                order: updated,
+                isCompleted: true,
+              ),
+            ),
+          );
+        }
+      } else if (batchMilestoneHit) {
+        final key = '${updated.id}:batch:$newBatches';
+        if (_emailedMilestones.add(key)) {
+          notifications.insert(
+            0,
+            AppNotification(
+              id: 'NOTIF-${now.millisecondsSinceEpoch}',
+              title:
+                  'Batch $newBatches/${updated.totalBatches} Delivered (${updated.id})',
+              message:
+                  '${updated.productName}: $newDelivered of ${updated.quantity} delivered (${updated.effectivePercentage}%).',
+              date: now,
+              type: NotificationType.orderProcessing,
+              isRead: false,
+            ),
+          );
+          unawaited(
+            EmailNotificationService.sendEmail(
+              recipientEmail: custEmail,
+              recipientName: custName,
+              subject:
+                  'Batch $newBatches/${updated.totalBatches} Delivered — ${updated.productName}',
+              templateType: 'social_boosting_progress',
+              htmlContent: EmailNotificationService.buildOrderProgressEmail(
+                fullName: custName,
+                order: updated,
+                isCompleted: false,
+              ),
+            ),
+          );
+        }
+      } else if (grewSignificantly) {
+        final delta = newDelivered - prevDelivered;
+        notifications.insert(
+          0,
+          AppNotification(
+            id: 'NOTIF-${now.millisecondsSinceEpoch}',
+            title: 'Live Growth Update (+$delta delivered)',
+            message:
+                '${updated.productName}: $newDelivered of ${updated.quantity} delivered (${updated.effectivePercentage}%).',
+            date: now,
+            type: NotificationType.orderProcessing,
+            isRead: false,
+          ),
+        );
+        // Send milestone email at 25%, 50%, 75% progress
+        final milestone = (updated.effectivePercentage ~/ 25) * 25;
+        if (milestone >= 25 && milestone < 100) {
+          final key = '${updated.id}:pct:$milestone';
+          if (_emailedMilestones.add(key)) {
+            unawaited(
+              EmailNotificationService.sendEmail(
+                recipientEmail: custEmail,
+                recipientName: custName,
+                subject:
+                    'Order Progress ($milestone%) — ${updated.productName}',
+                templateType: 'social_boosting_progress',
+                htmlContent: EmailNotificationService.buildOrderProgressEmail(
+                  fullName: custName,
+                  order: updated,
+                  isCompleted: false,
+                ),
+              ),
+            );
+          }
+        }
+      } else if (justCancelled) {
+        final refundRef = 'REFUND-${updated.id}';
+        if (!creditedReferences.contains(refundRef) && updated.amount > 0) {
+          fundWallet(
+            amount: updated.amount,
+            paymentMethod: 'Automatic Order Refund (${updated.id})',
+            reference: refundRef,
+          );
+        }
+      }
+      _saveLocalCache();
+    }
+
     return updated;
   }
 
