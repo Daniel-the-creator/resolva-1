@@ -65,7 +65,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 child: Text(
                   'ABOUT RESOLVA',
-                  style: GoogleFonts.montserrat(
+                  style: GoogleFonts.inter(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppColors.accentGold,
@@ -77,7 +77,7 @@ class AboutScreen extends StatelessWidget {
               Text(
                 'Powering Digital Services & Enterprise in Nigeria',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.montserrat(
+                style: GoogleFonts.inter(
                   fontSize: isMobile ? 30 : 44,
                   fontWeight: FontWeight.w800,
                   color: AppColors.white,
@@ -88,7 +88,7 @@ class AboutScreen extends StatelessWidget {
               Text(
                 'RESOLVA is a premier digital utility platform built to eliminate the stress of acquiring essential credentials, scaling digital visibility, and legitimizing Nigerian businesses.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.montserrat(
+                style: GoogleFonts.inter(
                   fontSize: 16,
                   color: AppColors.textSecondaryDark,
                   height: 1.6,
@@ -118,7 +118,7 @@ class AboutScreen extends StatelessWidget {
                       children: [
                         Text(
                           'OUR MISSION',
-                          style: GoogleFonts.montserrat(
+                          style: GoogleFonts.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: AppColors.royalBlue,
@@ -128,7 +128,7 @@ class AboutScreen extends StatelessWidget {
                         const SizedBox(height: 12),
                         Text(
                           'Democratizing access to essential digital solutions with transparency & speed',
-                          style: GoogleFonts.montserrat(
+                          style: GoogleFonts.inter(
                             fontSize: isMobile ? 24 : 32,
                             fontWeight: FontWeight.w800,
                             color: AppColors.primaryNavy,
@@ -137,8 +137,8 @@ class AboutScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 20),
                         Text(
-                          'From content creators, influencers, and businesses scaling their reach across Instagram, TikTok, YouTube, X, Facebook & WhatsApp, to students purchasing instant WAEC, NECO, NABTEB, and JAMB Exam E-Pins, RESOLVA is your dependable digital services platform.',
-                          style: GoogleFonts.montserrat(
+                          'From students needing instant WAEC and JAMB examination pins at midnight, to content creators and entrepreneurs scaling social reach, and founders seeking friction-free corporate registration, RESOLVA serves as your dependable technological backbone.',
+                          style: GoogleFonts.inter(
                             fontSize: 15,
                             color: AppColors.textSecondary,
                             height: 1.6,
@@ -163,7 +163,7 @@ class AboutScreen extends StatelessWidget {
                           const SizedBox(height: 20),
                           Text(
                             'Trusted by Over 50,000 Users',
-                            style: GoogleFonts.montserrat(
+                            style: GoogleFonts.inter(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                               color: AppColors.white,
@@ -172,7 +172,7 @@ class AboutScreen extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             '99.98% successful automated token deliveries across Nigeria and the diaspora.',
-                            style: GoogleFonts.montserrat(
+                            style: GoogleFonts.inter(
                               fontSize: 13,
                               color: AppColors.textSecondaryDark,
                             ),
@@ -205,7 +205,7 @@ class AboutScreen extends StatelessWidget {
       {
         'icon': Icons.support_agent_rounded,
         'title': 'Human 24/7 Support',
-        'desc': 'Our customer care agents in Lagos and Abuja are available around the clock via live WhatsApp and email.',
+        'desc': 'Our dedicated customer care team is available around the clock via our official email desk.',
       },
     ];
 
@@ -220,7 +220,7 @@ class AboutScreen extends StatelessWidget {
             children: [
               Text(
                 'Our Core Pillars',
-                style: GoogleFonts.montserrat(
+                style: GoogleFonts.inter(
                   fontSize: isMobile ? 26 : 34,
                   fontWeight: FontWeight.w800,
                   color: AppColors.primaryNavy,
@@ -281,7 +281,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 20),
           Text(
             p['title'] as String,
-            style: GoogleFonts.montserrat(
+            style: GoogleFonts.inter(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: AppColors.primaryNavy,
@@ -290,7 +290,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             p['desc'] as String,
-            style: GoogleFonts.montserrat(
+            style: GoogleFonts.inter(
               fontSize: 14,
               color: AppColors.textSecondary,
               height: 1.5,
@@ -318,7 +318,7 @@ class AboutScreen extends StatelessWidget {
                 Text(
                   'Ready to experience seamless digital services?',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.montserrat(
+                  style: GoogleFonts.inter(
                     fontSize: isMobile ? 24 : 32,
                     fontWeight: FontWeight.w800,
                     color: AppColors.white,
@@ -328,7 +328,7 @@ class AboutScreen extends StatelessWidget {
                 Text(
                   'Join thousands of satisfied students, schools, and brands today.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.montserrat(
+                  style: GoogleFonts.inter(
                     fontSize: 15,
                     color: AppColors.textSecondaryDark,
                   ),
@@ -340,7 +340,7 @@ class AboutScreen extends StatelessWidget {
                     backgroundColor: AppColors.accentGold,
                     foregroundColor: AppColors.primaryNavy,
                     padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 18),
-                    textStyle: GoogleFonts.montserrat(fontWeight: FontWeight.w700, fontSize: 15),
+                    textStyle: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 15),
                   ),
                   child: const Text('Get Started Now'),
                 ),
@@ -372,15 +372,15 @@ class _ContactScreenState extends State<ContactScreen> {
   final _emailController = TextEditingController();
   final _subjectController = TextEditingController();
   final _messageController = TextEditingController();
-  String _selectedCategory = 'Social Media Boosting Order';
+  String _selectedCategory = 'Exam PIN Issue';
   bool _isSent = false;
   bool _isLoading = false;
 
   final _categories = [
-    'Social Media Boosting Order',
-    'Payment or Wallet Funding',
-    'Exam E-Pin Issue',
+    'Exam PIN Issue',
+    'Social Media Order Status',
     'CAC Registration Inquiry',
+    'Payment or Billing',
     'Partnership / Bulk Order',
     'Other Inquiries',
   ];
@@ -476,7 +476,7 @@ class _ContactScreenState extends State<ContactScreen> {
             children: [
               Text(
                 'We are Here to Help',
-                style: GoogleFonts.montserrat(
+                style: GoogleFonts.inter(
                   fontSize: isMobile ? 28 : 38,
                   fontWeight: FontWeight.w800,
                   color: AppColors.white,
@@ -486,7 +486,7 @@ class _ContactScreenState extends State<ContactScreen> {
               Text(
                 'Reach out to our support team for any inquiries, bulk purchases, or order assistance. Average response time is under 15 minutes.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.montserrat(
+                style: GoogleFonts.inter(
                   fontSize: 15,
                   color: AppColors.textSecondaryDark,
                 ),
@@ -501,32 +501,11 @@ class _ContactScreenState extends State<ContactScreen> {
   Widget _buildContactChannels() {
     final channels = [
       {
-        'icon': Icons.chat_bubble_rounded,
-        'title': 'WhatsApp Support',
-        'desc': 'Instant replies & PIN troubleshooting',
-        'val': '+234 812 345 6789',
-        'color': AppColors.emeraldGreen,
-      },
-      {
         'icon': Icons.email_rounded,
         'title': 'Email Desk',
         'desc': 'For official & enterprise inquiries',
         'val': 'support@resolva.com.ng',
         'color': AppColors.royalBlue,
-      },
-      {
-        'icon': Icons.phone_rounded,
-        'title': 'Phone Hotline',
-        'desc': 'Mon - Sat (8:00 AM - 9:00 PM)',
-        'val': '+234 700-RESOLVA',
-        'color': AppColors.accentGold,
-      },
-      {
-        'icon': Icons.location_on_rounded,
-        'title': 'Headquarters',
-        'desc': 'Victoria Island, Lagos, Nigeria',
-        'val': 'Plot 12, Adeola Odeku St',
-        'color': AppColors.textPrimary,
       },
     ];
 
@@ -535,7 +514,7 @@ class _ContactScreenState extends State<ContactScreen> {
       children: [
         Text(
           'Direct Channels',
-          style: GoogleFonts.montserrat(
+          style: GoogleFonts.inter(
             fontSize: 22,
             fontWeight: FontWeight.w800,
             color: AppColors.primaryNavy,
@@ -568,7 +547,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     children: [
                       Text(
                         c['title'] as String,
-                        style: GoogleFonts.montserrat(
+                        style: GoogleFonts.inter(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: AppColors.primaryNavy,
@@ -577,12 +556,12 @@ class _ContactScreenState extends State<ContactScreen> {
                       const SizedBox(height: 2),
                       Text(
                         c['desc'] as String,
-                        style: GoogleFonts.montserrat(fontSize: 12, color: AppColors.textSecondary),
+                        style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         c['val'] as String,
-                        style: GoogleFonts.montserrat(
+                        style: GoogleFonts.inter(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: AppColors.royalBlue,
@@ -625,7 +604,7 @@ class _ContactScreenState extends State<ContactScreen> {
             const SizedBox(height: 20),
             Text(
               'Message Sent Successfully!',
-              style: GoogleFonts.montserrat(
+              style: GoogleFonts.inter(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primaryNavy,
@@ -635,7 +614,7 @@ class _ContactScreenState extends State<ContactScreen> {
             Text(
               'Thank you ${_nameController.text.isNotEmpty ? _nameController.text : "user"}. An agent has been assigned to your ticket and will reply to ${_emailController.text} promptly.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.montserrat(fontSize: 14, color: AppColors.textSecondary),
+              style: GoogleFonts.inter(fontSize: 14, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 24),
             OutlinedButton(
@@ -667,7 +646,7 @@ class _ContactScreenState extends State<ContactScreen> {
           children: [
             Text(
               'Send Us a Message',
-              style: GoogleFonts.montserrat(
+              style: GoogleFonts.inter(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: AppColors.primaryNavy,
@@ -676,7 +655,7 @@ class _ContactScreenState extends State<ContactScreen> {
             const SizedBox(height: 4),
             Text(
               'Fill out the form below and we will get back to you in no time.',
-              style: GoogleFonts.montserrat(fontSize: 13, color: AppColors.textSecondary),
+              style: GoogleFonts.inter(fontSize: 13, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 24),
             const Divider(),
@@ -685,7 +664,7 @@ class _ContactScreenState extends State<ContactScreen> {
             // Name
             Text(
               'Your Name',
-              style: GoogleFonts.montserrat(fontSize: 13, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -701,7 +680,7 @@ class _ContactScreenState extends State<ContactScreen> {
             // Email
             Text(
               'Email Address',
-              style: GoogleFonts.montserrat(fontSize: 13, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -718,7 +697,7 @@ class _ContactScreenState extends State<ContactScreen> {
             // Category
             Text(
               'Inquiry Category',
-              style: GoogleFonts.montserrat(fontSize: 13, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
@@ -733,7 +712,7 @@ class _ContactScreenState extends State<ContactScreen> {
                         child: Text(
                           c,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.montserrat(fontSize: 14),
+                          style: GoogleFonts.inter(fontSize: 14),
                         ),
                       ))
                   .toList(),
@@ -746,7 +725,7 @@ class _ContactScreenState extends State<ContactScreen> {
             // Subject
             Text(
               'Subject',
-              style: GoogleFonts.montserrat(fontSize: 13, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -762,7 +741,7 @@ class _ContactScreenState extends State<ContactScreen> {
             // Message
             Text(
               'Detailed Message',
-              style: GoogleFonts.montserrat(fontSize: 13, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(fontSize: 13, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             TextFormField(
@@ -822,44 +801,44 @@ class _FaqScreenState extends State<FaqScreen> {
 
   final List<Map<String, String>> _allFaqs = [
     {
-      'cat': 'Social Media Boosting',
-      'q': 'Is my account password required for social media boosting services?',
+      'cat': 'Exam PINs',
+      'q': 'How quickly will I receive my WAEC or JAMB PIN?',
+      'a': 'Immediately. Our system is fully automated. As soon as your payment is processed, the examination PIN and serial number will display directly on your screen and will also be emailed to your inbox within seconds.',
+    },
+    {
+      'cat': 'Exam PINs',
+      'q': 'How many times can I use a WAEC scratch card PIN to check results?',
+      'a': 'According to WAEC guidelines, an authentic result checker PIN can be used up to 5 times for a single candidate examination number.',
+    },
+    {
+      'cat': 'Exam PINs',
+      'q': 'What happens if my generated PIN shows invalid on the exam portal?',
+      'a': 'Every token issued by RESOLVA is 100% verified. If you ever face an error, it is typically due to a typographical mistake on candidate examination numbers. If the issue persists, our support team will verify and replace it immediately.',
+    },
+    {
+      'cat': 'Social Media',
+      'q': 'Is my account password required for social media engagement services?',
       'a': 'NEVER. We will never ask for your account password or sensitive login details. All we require is your public profile link or post URL. Your account security is guaranteed.',
     },
     {
-      'cat': 'Social Media Boosting',
-      'q': 'How soon does social media boosting delivery begin after ordering?',
+      'cat': 'Social Media',
+      'q': 'How soon does social media delivery begin after ordering?',
       'a': 'Orders start processing within 5 to 30 minutes of payment. Larger packages are delivered gradually and organically over 24 to 48 hours to maintain safe and authentic account growth.',
     },
     {
-      'cat': 'Social Media Boosting',
-      'q': 'Which social media platforms can I boost on RESOLVA?',
-      'a': 'You can boost followers, likes, views, subscribers, and reactions across Instagram, TikTok, YouTube, X (Twitter), Facebook, WhatsApp Channels, and Pinterest.',
+      'cat': 'CAC Registration',
+      'q': 'When is CAC business registration launching on RESOLVA?',
+      'a': 'CAC services are launching in Q2 2025. You can join our Early Bird waitlist today to receive 15% discount on your first incorporation filing and gain priority support.',
     },
     {
       'cat': 'Payments',
-      'q': 'How do I fund my wallet with Paystack?',
-      'a': 'Click "Fund Wallet" on your dashboard, select or enter your amount, and complete payment via Paystack using Bank Transfer, Debit Card, or USSD. Once Paystack confirms payment, your wallet balance updates automatically.',
+      'q': 'What payment methods do you support?',
+      'a': 'We accept all Nigerian bank debit cards (Mastercard, Visa, Verve), direct bank transfers, USSD codes, and virtual account transfers.',
     },
     {
       'cat': 'Payments',
       'q': 'Can I get a refund if I experience an unresolvable issue?',
       'a': 'Yes. We have a 100% money-back guarantee for failed transactions that cannot be fulfilled within our service level agreement.',
-    },
-    {
-      'cat': 'Exam E-Pins',
-      'q': 'How quickly will I receive my WAEC, NECO, NABTEB, or JAMB PIN?',
-      'a': 'Immediately. As soon as your payment is confirmed, your examination e-pin is generated and stored directly in your dashboard Order & E-PIN Vault.',
-    },
-    {
-      'cat': 'Exam E-Pins',
-      'q': 'How many times can I use a WAEC scratch card PIN to check results?',
-      'a': 'According to WAEC guidelines, an authentic result checker PIN can be used up to 5 times for a single candidate examination number.',
-    },
-    {
-      'cat': 'CAC Registration',
-      'q': 'When is CAC business registration launching on RESOLVA?',
-      'a': 'CAC business registration is coming soon. You can join our waitlist today to receive priority notification as soon as it goes live.',
     },
   ];
 
@@ -917,7 +896,7 @@ class _FaqScreenState extends State<FaqScreen> {
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
-                                children: ['All', 'Social Media Boosting', 'Payments', 'Exam E-Pins', 'CAC Registration']
+                                children: ['All', 'Exam PINs', 'Social Media', 'CAC Registration', 'Payments']
                                     .map((cat) {
                                   final isSelected = _selectedCategory == cat;
                                   return Padding(
@@ -929,7 +908,7 @@ class _FaqScreenState extends State<FaqScreen> {
                                         if (val) setState(() => _selectedCategory = cat);
                                       },
                                       selectedColor: AppColors.royalBlue,
-                                      labelStyle: GoogleFonts.montserrat(
+                                      labelStyle: GoogleFonts.inter(
                                         fontSize: 13,
                                         fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                                         color: isSelected ? AppColors.white : AppColors.textSecondary,
@@ -948,7 +927,7 @@ class _FaqScreenState extends State<FaqScreen> {
                                 alignment: Alignment.center,
                                 child: Text(
                                   'No answers found matching your query.',
-                                  style: GoogleFonts.montserrat(
+                                  style: GoogleFonts.inter(
                                     fontSize: 16,
                                     color: AppColors.textSecondary,
                                   ),
@@ -967,7 +946,7 @@ class _FaqScreenState extends State<FaqScreen> {
                                     shape: const Border(),
                                     title: Text(
                                       item['q']!,
-                                      style: GoogleFonts.montserrat(
+                                      style: GoogleFonts.inter(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                         color: AppColors.textPrimary,
@@ -978,7 +957,7 @@ class _FaqScreenState extends State<FaqScreen> {
                                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                                         child: Text(
                                           item['a']!,
-                                          style: GoogleFonts.montserrat(
+                                          style: GoogleFonts.inter(
                                             fontSize: 14,
                                             color: AppColors.textSecondary,
                                             height: 1.5,
@@ -1017,7 +996,7 @@ class _FaqScreenState extends State<FaqScreen> {
               Text(
                 'Help & Frequently Asked Questions',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.montserrat(
+                style: GoogleFonts.inter(
                   fontSize: isMobile ? 26 : 38,
                   fontWeight: FontWeight.w800,
                   color: AppColors.white,
@@ -1027,7 +1006,7 @@ class _FaqScreenState extends State<FaqScreen> {
               Text(
                 'Find immediate answers to everything about result tokens, social visibility, payments, and business incorporation.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.montserrat(
+                style: GoogleFonts.inter(
                   fontSize: 15,
                   color: AppColors.textSecondaryDark,
                 ),
